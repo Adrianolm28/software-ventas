@@ -38,7 +38,6 @@ public class ProductoService implements IProductoService {
         producto.setNombre(productoDto.getNombre());
         producto.setEstado(productoDto.getEstado() != null ? productoDto.getEstado() : true);
 
-        // Buscar y asociar la categoría por su ID
         if (productoDto.getIdCategoria() != null) {
             Categoria categoria = categoriaRepository.findById(productoDto.getIdCategoria())
                     .orElseThrow(() -> new RuntimeException("Categoría no encontrada con ID: " + productoDto.getIdCategoria()));

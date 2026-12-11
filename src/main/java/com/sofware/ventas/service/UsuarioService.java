@@ -21,14 +21,19 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public Page<UsuarioDto> listarUsuarios(Pageable pageable) {
-        return usuarioRepository.findAll(pageable).map(mapper::toDto);
+        return usuarioRepository.findAll(pageable)
+                .map(mapper::toDto);
     }
 
     @Transactional
     public UsuarioDto crearUsuario(UsuarioDto dto) {
+
         if (usuarioRepository.findByUsername(dto.getUsername()).isPresent()) {
             throw new RuntimeException("El nombre de usuario ya existe.");
         }
+
+        validarPassword(dto.getPassword());
+
         Usuario usuario = new Usuario();
         usuario.setUsername(dto.getUsername());
         usuario.setPassword(passwordEncoder.encode(dto.getPassword()));
@@ -39,6 +44,7 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioDto actualizarUsuario(String id, UsuarioDto dto) {
+
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
@@ -46,6 +52,7 @@ public class UsuarioService {
         usuario.setRol(dto.getRol().toUpperCase());
 
         if (dto.getPassword() != null && !dto.getPassword().trim().isEmpty()) {
+            validarPassword(dto.getPassword());
             usuario.setPassword(passwordEncoder.encode(dto.getPassword()));
         }
 
@@ -54,13 +61,32 @@ public class UsuarioService {
 
     @Transactional
     public void eliminarUsuario(String idUsuarioAEliminar, String rolSolicitante) {
+
         Usuario usuarioTarget = usuarioRepository.findById(idUsuarioAEliminar)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        if ("ADMINISTRADOR".equalsIgnoreCase(rolSolicitante) && "ADMIN".equalsIgnoreCase(usuarioTarget.getRol())) {
-            throw new SecurityException("Acceso Denegado: Un ADMINISTRADOR no puede eliminar a un ADMIN.");
+        if ("ADMINISTRADOR".equalsIgnoreCase(rolSolicitante)
+                && "ADMIN".equalsIgnoreCase(usuarioTarget.getRol())) {
+
+            throw new SecurityException(
+                    "Acceso Denegado: Un ADMINISTRADOR no puede eliminar a un ADMIN."
+            );
         }
 
         usuarioRepository.delete(usuarioTarget);
+    }
+
+    private void validarPassword(String password) {
+
+        if (password == null
+                || !password.matches(
+                "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z\\d\\s]).{8,}$")) {
+
+            throw new IllegalArgumentException(
+                    "La contraseña debe tener mínimo 8 caracteres, "
+                            + "una letra mayúscula, una letra minúscula, "
+                            + "un número y un símbolo especial."
+            );
+        }
     }
 }

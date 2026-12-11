@@ -48,18 +48,16 @@ public class VentaService implements IVentaService {
         Venta venta = new Venta();
         venta.setFecha(LocalDateTime.now());
 
-        // Guardar Método de Pago (por defecto EFECTIVO si llega nulo)
         venta.setMetodoPago(dto.getMetodoPago() != null ? dto.getMetodoPago() : "EFECTIVO");
 
         venta.setVendedor(usuarioRepository.findByUsername(usernameVendedor)
                 .orElseThrow(() -> new RuntimeException("Vendedor no encontrado")));
 
-        // Manejo de Cliente Opcional (Cliente Frecuente)
         if (dto.getIdCliente() != null && !dto.getIdCliente().trim().isEmpty() && !"CLIENTE_FRECUENTE".equals(dto.getIdCliente())) {
             venta.setCliente(clienteRepository.findById(dto.getIdCliente())
                     .orElseThrow(() -> new RuntimeException("Cliente no encontrado")));
         } else {
-            venta.setCliente(null); // Cliente Frecuente / Público General
+            venta.setCliente(null);
         }
 
         double totalVenta = 0.0;

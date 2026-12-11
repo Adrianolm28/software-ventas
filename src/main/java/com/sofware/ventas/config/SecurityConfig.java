@@ -41,6 +41,9 @@ public class SecurityConfig {
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/**").hasAnyRole("ADMIN", "ADMINISTRADOR")
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/api/usuarios/**").hasAnyRole("ADMIN", "ADMINISTRADOR")
                         .requestMatchers(HttpMethod.GET, "/api/ventas/**").hasAnyRole("ADMIN", "ADMINISTRADOR", "VENDEDOR")
@@ -77,3 +80,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
+

@@ -14,12 +14,31 @@ spring:
 app:
   jwt:
     secret: "w3ptcXmYT5raZuuEV9XRyUVShBtW0T1EhMvcF3H7lq2H0DPFfUWyJcCb6yhf47DstvSCdd5SVN+lcZinIA7Wbw=="
-    expiration-ms: 0
-
+    expiration-ms:  3600000
 logging:
+  file:
+    name: logs/ventas.log
   level:
     root: INFO
-    org.springframework.security: DEBUG
-    org.springframework.web: DEBUG
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    com.sofware.ventas: INFO
+    org.springframework.security: WARN
+    org.springframework.web: INFO
+    org.hibernate.SQL: WARN
+  structured:
+    format:
+      console: logstash
+      file: logstash
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}

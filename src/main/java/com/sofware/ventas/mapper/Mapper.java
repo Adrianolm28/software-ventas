@@ -38,7 +38,7 @@ public class Mapper {
         UsuarioDto dto = new UsuarioDto();
         dto.setIdUsuario(usuario.getIdUsuario());
         dto.setUsername(usuario.getUsername());
-        dto.setPassword(usuario.getPassword());
+        dto.setPassword(null);
         dto.setRol(usuario.getRol());
         return dto;
     }
